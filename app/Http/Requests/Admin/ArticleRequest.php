@@ -3,37 +3,39 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
 
-class ArticleRequest extends FormRequest
+final class ArticleRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    /** @return array<string, list<string|Unique>> */
+    public function rules(): array
     {
-        $rules = [
-            'heading'       => 'required|max:255',
-            'content'       => 'nullable|string',
-            'title'         => 'nullable|string|max:255',
-            'description'   => 'nullable|string',
-            'status'        => 'nullable|in:0,1,2,3,4,5,6',
+        $presence = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
+        $unique = Rule::unique('articles', 'slug');
+        $id = $this->route('articleId');
+        if (is_string($id) && ctype_digit($id)) {
+            $unique->ignore($id);
+        }
+
+        return [
+            'heading' => [...$presence, 'string', 'max:255'],
+            'slug' => [...$presence, 'string', 'max:255', 'alpha_dash', $unique],
+            'content' => ['nullable', 'string'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'status' => ['integer', 'between:0,6'],
         ];
-        $rules['slug'] = match ($this->method()) {
-            'POST' => 'required|max:255|alpha_dash|unique:articles',
-            'PATCH', 'PUT' => 'required|max:255|alpha_dash|unique:articles,id,' . $this->id,
-        };
-        return $rules;
+    }
+
+    /** @return array<string, scalar|null> */
+    public function attributesForWrite(): array
+    {
+        return $this->validated();
     }
 }

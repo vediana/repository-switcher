@@ -11,9 +11,14 @@
 |
 */
 
-$app = new Illuminate\Foundation\Application(
-    $_ENV['APP_BASE_PATH'] ?? dirname(__DIR__)
-);
+$app = new class($_ENV['APP_BASE_PATH'] ?? dirname(__DIR__)) extends Illuminate\Foundation\Application
+{
+    public function getNamespace(): string
+    {
+        // The example app is available through Composer's development autoloader.
+        return 'App\\';
+    }
+};
 
 /*
 |--------------------------------------------------------------------------

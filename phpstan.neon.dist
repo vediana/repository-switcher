@@ -1,0 +1,10 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - app/Repositories
+        - app/Http/Controllers/Admin
+        - app/Http/Requests/Admin
