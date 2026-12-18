@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,8 +13,15 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
-Route::prefix('admin')->name('admin.')->namespace('App\Http\Controllers\Admin')->group(function() {
-    Route::resource('articles', 'ArticleController');
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::resource('articles', ArticleController::class)->only(['index', 'show']);
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('articles', [ArticleController::class, 'store'])->name('articles.store');
+        Route::match(['put', 'patch'], 'articles/{articleId}', [ArticleController::class, 'update'])
+            ->whereNumber('articleId')->name('articles.update');
+        Route::delete('articles/{articleId}', [ArticleController::class, 'destroy'])
+            ->whereNumber('articleId')->name('articles.destroy');
+    });
 });
 
 Route::get('/', function () {

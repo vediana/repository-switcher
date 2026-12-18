@@ -2,15 +2,13 @@
 
 namespace App\Repositories\Contracts;
 
-use App\Models\Article;
-use App\Repositories\RepositoryInterface;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Vediana\RepositorySwitcher\Record;
+use Vediana\RepositorySwitcher\Repository;
 
 /**
  * Interface ArticleReposInterface
  */
-interface ArticleRepositoryInterface extends RepositoryInterface
+interface ArticleRepositoryInterface extends Repository
 {
-	public function findBySlug(string $slug);
+    public function findBySlug(string $slug): ?Record;
 }

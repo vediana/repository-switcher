@@ -2,53 +2,31 @@
 
 namespace App\Repositories\QueryBuilder;
 
+use App\Models\Article;
+use App\Repositories\ArticleFields;
 use App\Repositories\Contracts\ArticleRepositoryInterface;
-use Illuminate\Database\Query\Builder;
+use Vediana\RepositorySwitcher\QueryBuilderRepository;
 
-class ArticleRepository extends QueryBuilderRepository implements ArticleRepositoryInterface
+final class ArticleRepository extends QueryBuilderRepository implements ArticleRepositoryInterface
 {
-    /**
-     * Return Article model namespace.
-     *
-     * @return string
-     */
-    public function getTableName(): string
+    use ArticleFields;
+
+    public function __construct(private readonly Article $model)
     {
-        return 'articles';
+        parent::__construct($model->getConnection());
     }
 
-    /**
-     * Get route key name.
-     *
-     * @return string
-     */
-    public function getRouteKeyName(): string
+    protected function table(): string
     {
-        return 'slug';
+        return $this->model->getTable();
     }
 
-    /**
-     * Apply filters on the model.
-     *
-     * @param \Illuminate\Database\Query\Builder $builder
-     * @param array                                 $queries
-     *
-     * @return \Illuminate\Database\Query\Builder
-     */
-    public function applyFilters(Builder $builder, array $queries = []): Builder
+    protected function timestamps(bool $creating): array
     {
-        return parent::applyFilters($builder, $queries);
-    }
+        $timestamp = $this->model->freshTimestampString();
 
-    /**
-     * Find an article by slug.
-     *
-     * @param string $slug
-     *
-     * @return \Illuminate\Database\Query\Builder|object|null
-     */
-    public function findBySlug(string $slug)
-    {
-        return $this->getTable()->where('slug', $slug)->first();
+        return $creating
+            ? ['created_at' => $timestamp, 'updated_at' => $timestamp]
+            : ['updated_at' => $timestamp];
     }
 }
